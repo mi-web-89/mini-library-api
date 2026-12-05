@@ -22,7 +22,7 @@ type service struct {
 	getbycategory
 	create
 	update
-	deletebook
+	deleteBook
 }
 
 var _ Service = (*service)(nil)
@@ -34,6 +34,6 @@ func New(repository *gorm.DB) Service {
 		getbycategory: getbycategory{repository: repository},
 		create:        create{repository: repository},
 		update:        update{repository: repository, get: get{repository: repository}},
-		deletebook:    deletebook{repository: repository, get: get{repository: repository}},
+		deleteBook:    deleteBook{repository: repository, get: get{repository: repository}},
 	}
 }

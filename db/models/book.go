@@ -7,7 +7,7 @@ import (
 )
 
 type Book struct {
-	ID          uint           `json:"id" gorm:"primaryKey" `
+	ID          uint           `json:"id" gorm:"primaryKey"`
 	Title       string         `json:"title"`
 	Description string         `json:"description"`
 	Publisher   string         `json:"publisher"`

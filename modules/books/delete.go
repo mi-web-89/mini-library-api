@@ -6,12 +6,12 @@ import (
 	"gorm.io/gorm"
 )
 
-type deletebook struct {
+type deleteBook struct {
 	repository *gorm.DB
 	get
 }
 
-func (d deletebook) Delete(ctx context.Context, id uint) error {
+func (d deleteBook) Delete(ctx context.Context, id uint) error {
 	book, err := d.get.GetByID(ctx, id)
 
 	if err != nil {
@@ -19,7 +19,8 @@ func (d deletebook) Delete(ctx context.Context, id uint) error {
 	}
 
 	// soft delete
-	if err := d.repository.Delete(&book).Error; err != nil {
+	if err := d.repository.WithContext(ctx).
+		Delete(&book).Error; err != nil {
 		return err
 	}
 

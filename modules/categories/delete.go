@@ -6,19 +6,20 @@ import (
 	"gorm.io/gorm"
 )
 
-type deletecategory struct {
+type deleteCategory struct {
 	repository *gorm.DB
 	get
 }
 
-func (d deletecategory) Delete(ctx context.Context, id uint) error {
+func (d deleteCategory) Delete(ctx context.Context, id uint) error {
 	category, err := d.get.GetByID(ctx, id)
 
 	if err != nil {
 		return err
 	}
 
-	if err := d.repository.Delete(&category).Error; err != nil {
+	if err := d.repository.WithContext(ctx).
+		Delete(&category).Error; err != nil {
 		return err
 	}
 

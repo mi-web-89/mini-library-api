@@ -10,7 +10,7 @@ import (
 
 // struct for DTO / response
 type Book struct {
-	ID          uint                `json:"id" gorm:"primaryKey" `
+	ID          uint                `json:"id"`
 	Title       string              `json:"title"`
 	Description string              `json:"description"`
 	Publisher   string              `json:"publisher"`
@@ -22,7 +22,7 @@ type Book struct {
 	Category    categories.Category `json:"category"`
 	CreatedAt   time.Time           `json:"created_at"`
 	UpdatedAt   time.Time           `json:"updated_at"`
-	DeletedAt   gorm.DeletedAt      `json:"deleted_at" gorm:"index"`
+	DeletedAt   gorm.DeletedAt      `json:"deleted_at"`
 }
 
 // karena nantinya akan mengupload sebuah file, maka request ini akan menjadi sebuah form-data
