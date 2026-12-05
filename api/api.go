@@ -6,8 +6,10 @@ import (
 	"mini-library-api/auth"
 	"mini-library-api/modules/books"
 	"mini-library-api/modules/categories"
+	"mini-library-api/modules/rents"
 	"mini-library-api/modules/users"
 	"mini-library-api/pkg/fileupload"
+	"mini-library-api/pkg/rajaongkir"
 
 	"github.com/cloudinary/cloudinary-go/v2"
 	"github.com/gofiber/fiber/v3"
@@ -22,17 +24,20 @@ func NewApp(repository *gorm.DB, cld *cloudinary.Cloudinary, jwtConfig middlewar
 	var (
 		app = fiber.New()
 		// uploader = fileupload.InitUploader(cld)
-		uploader = &fileupload.CloudinaryUploader{Cld: cld}
+		uploader  = &fileupload.CloudinaryUploader{Cld: cld}
+		roService = rajaongkir.InitService()
 
 		authService     = auth.New(repository)
 		userService     = users.New(repository)
 		categoryService = categories.New(repository)
 		bookService     = books.New(repository)
+		rentService     = rents.New(repository)
 
 		authHandler     = handlers.NewAuth(authService, jwtConfig)
 		usersHandler    = handlers.NewUsers(userService, uploader)
 		categoryHandler = handlers.NewCategories(categoryService)
 		bookHandler     = handlers.NewBooks(bookService, uploader)
+		rentHandler     = handlers.NewRents(rentService, userService, roService)
 	)
 
 	logger, _ := zap.NewProduction()
@@ -65,12 +70,20 @@ func NewApp(repository *gorm.DB, cld *cloudinary.Cloudinary, jwtConfig middlewar
 	categoryRoutes.Delete("/categories/:id", middlewares.VerifyAdmin(), categoryHandler.Delete)
 
 	bookRoutes := app.Group("api/v1", jwtMiddleware, middlewares.VerifyToken())
-	bookRoutes.Get("/books/", bookHandler.GetAll)
+	bookRoutes.Get("/books", bookHandler.GetAll)
 	bookRoutes.Get("/books/:id", bookHandler.GetById)
 	bookRoutes.Get("/books/category/:id", bookHandler.GetByCategory)
 	bookRoutes.Post("/books", middlewares.VerifyAdmin(), middlewares.ValidateBody(&books.BookRequest{}), bookHandler.Create)
 	bookRoutes.Patch("/books/:id", middlewares.VerifyAdmin(), middlewares.ValidateBody(&books.BookRequest{}), bookHandler.Update)
 	bookRoutes.Delete("/books/:id", middlewares.VerifyAdmin(), bookHandler.Delete)
+
+	rentRoutes := app.Group("api/v1", jwtMiddleware, middlewares.VerifyToken())
+	rentRoutes.Get("/rents", middlewares.VerifyAdmin(), rentHandler.GetAll)
+	rentRoutes.Get("/rents/me", rentHandler.GetByUser)
+	rentRoutes.Get("/rents/:id", rentHandler.GetById)
+	rentRoutes.Post("/rents", middlewares.ValidateBody(&rents.RentRequest{}), rentHandler.Create)
+	rentRoutes.Patch("/rents/:id", middlewares.VerifyAdmin(), middlewares.ValidateBody(&rents.UpdateRentRequest{}), rentHandler.Update)
+	rentRoutes.Delete("/rents/:id", middlewares.VerifyAdmin(), rentHandler.Delete)
 
 	return app
 }
