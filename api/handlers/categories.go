@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"mini-library-api/modules/categories"
+	"mini-library-api/pkg/constant"
 	"mini-library-api/pkg/dtos"
 	"mini-library-api/pkg/utils"
 	"net/http"
@@ -9,8 +10,6 @@ import (
 
 	"github.com/gofiber/fiber/v3"
 )
-
-const INVALID_ID_MESSAGE = "invalid id"
 
 type Categories struct {
 	categories categories.Service
@@ -54,7 +53,7 @@ func (c Categories) GetById(ctx fiber.Ctx) error {
 	if err != nil {
 		return ctx.Status(http.StatusBadRequest).JSON(dtos.Response[any]{
 			Status:  "failed",
-			Message: INVALID_ID_MESSAGE,
+			Message: constant.ERR_INVALID_ID,
 		})
 	}
 
@@ -101,7 +100,7 @@ func (c Categories) Update(ctx fiber.Ctx) error {
 	if err != nil {
 		return ctx.Status(http.StatusBadRequest).JSON(dtos.Response[any]{
 			Status:  "failed",
-			Message: INVALID_ID_MESSAGE,
+			Message: constant.ERR_INVALID_ID,
 		})
 	}
 
@@ -131,7 +130,7 @@ func (c Categories) Delete(ctx fiber.Ctx) error {
 	if err != nil {
 		return ctx.Status(http.StatusBadRequest).JSON(dtos.Response[any]{
 			Status:  "failed",
-			Message: INVALID_ID_MESSAGE,
+			Message: constant.ERR_INVALID_ID,
 		})
 	}
 

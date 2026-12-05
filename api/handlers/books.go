@@ -59,7 +59,7 @@ func (b Books) GetById(ctx fiber.Ctx) error {
 	if err != nil {
 		return ctx.Status(http.StatusBadRequest).JSON(dtos.Response[any]{
 			Status:  "failed",
-			Message: INVALID_ID_MESSAGE,
+			Message: constant.ERR_INVALID_ID,
 		})
 	}
 
@@ -87,7 +87,7 @@ func (b Books) GetByCategory(ctx fiber.Ctx) error {
 	if err != nil {
 		return ctx.Status(http.StatusBadRequest).JSON(dtos.Response[any]{
 			Status:  "failed",
-			Message: INVALID_ID_MESSAGE,
+			Message: constant.ERR_INVALID_ID,
 		})
 	}
 
@@ -185,7 +185,7 @@ func (b Books) Update(ctx fiber.Ctx) error {
 	if err != nil {
 		return ctx.Status(http.StatusBadRequest).JSON(dtos.Response[any]{
 			Status:  "failed",
-			Message: INVALID_ID_MESSAGE,
+			Message: constant.ERR_INVALID_ID,
 		})
 	}
 
@@ -268,7 +268,7 @@ func (b Books) Delete(ctx fiber.Ctx) error {
 	if err != nil {
 		return ctx.Status(http.StatusBadRequest).JSON(dtos.Response[any]{
 			Status:  "failed",
-			Message: INVALID_ID_MESSAGE,
+			Message: constant.ERR_INVALID_ID,
 		})
 	}
 
