@@ -2,8 +2,8 @@ package handlers
 
 import (
 	"mini-library-api/api/middlewares"
-	"mini-library-api/auth"
 	"mini-library-api/db/models"
+	"mini-library-api/modules/auth"
 	"mini-library-api/pkg/dtos"
 	"mini-library-api/pkg/utils"
 	"net/http"

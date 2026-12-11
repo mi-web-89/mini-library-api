@@ -3,7 +3,7 @@ package api
 import (
 	"mini-library-api/api/handlers"
 	"mini-library-api/api/middlewares"
-	"mini-library-api/auth"
+	"mini-library-api/modules/auth"
 	"mini-library-api/modules/books"
 	"mini-library-api/modules/categories"
 	"mini-library-api/modules/rents"
