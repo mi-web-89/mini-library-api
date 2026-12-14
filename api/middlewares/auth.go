@@ -23,10 +23,6 @@ type JWTConfig struct {
 	ExpiresDuration int
 }
 
-type contextKey string
-
-const userContextKey = contextKey("user")
-
 func (jwtCfg *JWTConfig) Init() fiber.Handler {
 	return jwtware.New(jwtware.Config{
 		SigningKey:   jwtware.SigningKey{Key: []byte(jwtCfg.SecretKey)},
