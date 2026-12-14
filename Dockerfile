@@ -1,4 +1,4 @@
-FROM golang:1.27 AS build-stage
+FROM golang:1.27.5 AS build-stage
 
 WORKDIR /app
 
