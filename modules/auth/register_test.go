@@ -2,6 +2,7 @@ package auth
 
 import (
 	"context"
+	"database/sql/driver"
 	"errors"
 	"regexp"
 	"testing"
@@ -10,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
+	"mini-library-api/pkg/utils"
 )
 
 func setupMockDB(t *testing.T) (*gorm.DB, sqlmock.Sqlmock) {
@@ -38,16 +40,43 @@ func testRegisterReq() *RegisterRequest {
 	}
 }
 
+type passwordHashMatcher struct {
+	password string
+}
+
+func (m passwordHashMatcher) Match(value driver.Value) bool {
+	var hash string
+	switch value := value.(type) {
+	case string:
+		hash = value
+	case []byte:
+		hash = string(value)
+	default:
+		return false
+	}
+
+	return utils.ComparePassword(hash, m.password) == nil
+}
+
+func expectRegisterInsert(mock sqlmock.Sqlmock) *sqlmock.ExpectedQuery {
+	return mock.ExpectQuery(regexp.QuoteMeta(`INSERT INTO "users"`)).
+		WithArgs("testuser", "test@example.com", passwordHashMatcher{password: "Password1!"}, "123 Test St", int64(1), int64(2), int64(3), "", "", "user", sqlmock.AnyArg(), sqlmock.AnyArg(), sqlmock.AnyArg())
+}
+
+func expectLastRegisterQuery(mock sqlmock.Sqlmock) *sqlmock.ExpectedQuery {
+	return mock.ExpectQuery(regexp.QuoteMeta(`FROM "users" WHERE "users"."deleted_at" IS NULL ORDER BY "users"."id" DESC LIMIT $1`)).
+		WithArgs(1)
+}
+
 func TestRegister_Success(t *testing.T) {
 	gormDB, mock := setupMockDB(t)
 	r := register{repository: gormDB}
 	req := testRegisterReq()
 
-	mock.ExpectQuery(regexp.QuoteMeta(`INSERT INTO "users"`)).
-		WithArgs("testuser", "test@example.com", sqlmock.AnyArg(), "123 Test St", int64(1), int64(2), int64(3), "", "user", sqlmock.AnyArg(), sqlmock.AnyArg(), sqlmock.AnyArg()).
+	expectRegisterInsert(mock).
 		WillReturnRows(sqlmock.NewRows([]string{"id"}).AddRow(int64(1)))
 
-	mock.ExpectQuery(regexp.QuoteMeta(`SELECT "users"."id","users"."username"`)).
+	expectLastRegisterQuery(mock).
 		WillReturnRows(sqlmock.NewRows([]string{"id", "username", "email", "password", "address", "province_id", "city_id", "district_id", "profile_picture", "role", "created_at", "updated_at", "deleted_at"}).
 			AddRow(int64(1), "testuser", "test@example.com", "hashed_pass", "123 Test St", int64(1), int64(2), int64(3), "", "user", nil, nil, nil))
 
@@ -61,6 +90,7 @@ func TestRegister_Success(t *testing.T) {
 	require.Equal(t, uint(2), user.CityID)
 	require.Equal(t, uint(3), user.DistrictID)
 	require.Equal(t, "user", user.Role)
+	require.NoError(t, mock.ExpectationsWereMet())
 }
 
 func TestRegister_ErrorOnInsert(t *testing.T) {
@@ -68,13 +98,13 @@ func TestRegister_ErrorOnInsert(t *testing.T) {
 	r := register{repository: gormDB}
 	req := testRegisterReq()
 
-	mock.ExpectQuery(regexp.QuoteMeta(`INSERT INTO "users"`)).
-		WithArgs("testuser", "test@example.com", sqlmock.AnyArg(), "123 Test St", int64(1), int64(2), int64(3), "", "user", sqlmock.AnyArg(), sqlmock.AnyArg(), sqlmock.AnyArg()).
+	expectRegisterInsert(mock).
 		WillReturnError(errors.New("insert error"))
 
 	_, err := r.Register(context.Background(), req)
 	require.Error(t, err)
 	require.Contains(t, err.Error(), "insert error")
+	require.NoError(t, mock.ExpectationsWereMet())
 }
 
 func TestRegister_ErrorOnLastQuery(t *testing.T) {
@@ -82,14 +112,14 @@ func TestRegister_ErrorOnLastQuery(t *testing.T) {
 	r := register{repository: gormDB}
 	req := testRegisterReq()
 
-	mock.ExpectQuery(regexp.QuoteMeta(`INSERT INTO "users"`)).
-		WithArgs("testuser", "test@example.com", sqlmock.AnyArg(), "123 Test St", int64(1), int64(2), int64(3), "", "user", sqlmock.AnyArg(), sqlmock.AnyArg(), sqlmock.AnyArg()).
+	expectRegisterInsert(mock).
 		WillReturnRows(sqlmock.NewRows([]string{"id"}).AddRow(int64(1)))
 
-	mock.ExpectQuery(regexp.QuoteMeta(`SELECT "users"."id","users"."username"`)).
+	expectLastRegisterQuery(mock).
 		WillReturnError(errors.New("last query error"))
 
 	_, err := r.Register(context.Background(), req)
 	require.Error(t, err)
 	require.Contains(t, err.Error(), "last query error")
+	require.NoError(t, mock.ExpectationsWereMet())
 }

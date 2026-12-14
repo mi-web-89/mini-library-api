@@ -22,14 +22,12 @@ require-template-schema-exists: true
 template: testify
 template-schema: "{{.Template}}.schema.json"
 packages:
-  mini-library-api/users:
+  mini-library-api/modules/users:
     interfaces:
-      Repository:
       Service:
 
-  mini-library-api/auth:
+  mini-library-api/modules/auth:
     interfaces:
-      Repository:
       Service:
 
   # add additional packages here
