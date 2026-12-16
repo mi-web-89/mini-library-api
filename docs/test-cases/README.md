@@ -313,6 +313,10 @@ Suite ini dipakai ulang di banyak endpoint.
 | Rents | 6 | [rents.md](rents.md) | Create, stok, transaksi, status, ownership |
 | Global | — | [global.md](global.md) | Envelope, header, 404/405, rate limit, panic |
 
+### Implementasi Unit/Service
+
+- Phase 2 — service unit test dengan `sqlmock`: [service-unit.md](service-unit.md). Berisi inventory test, coverage, dan temuan P2-F01 s.d. P2-F05.
+
 ---
 
 ## 8. Urutan Eksekusi
@@ -363,7 +367,7 @@ Suite ini dipakai ulang di banyak endpoint.
 | BUG-03 | CAT-LIST-10, BOOK-LIST-08, RENT-LIST-06, S6-11 |
 | BUG-04 | BOOK-CAT-01 |
 | BUG-05 | AUTH-LOGIN-02, AUTH-LOGIN-03 |
-| BUG-06 | BOOK-UPDATE-03 |
+| BUG-06 | BOOK-UPDATE-03, `TestUpdate_StockToZero`, `TestCreate_StockOne` |
 | BUG-07 | Service test `Last()` di auth/books/categories |
 | BUG-08 | RENT-CREATE-16 |
 | BUG-09 | AUTH-REG-02, CAT-CREATE-06, USR-EDIT-10 |
@@ -372,8 +376,10 @@ Suite ini dipakai ulang di banyak endpoint.
 | BUG-12 | S6-4, S6-5, S6-6 |
 | BUG-13 | RENT-CREATE-02, RENT-UPDATE-07, RENT-UPDATE-05 |
 | BUG-14 | Unit test model `Scan`/`Value` |
-| BUG-15 | AUTH-REG-07 |
-| BUG-16 | BOOK-DELETE-07 |
+| BUG-15 | AUTH-REG-07, `TestRegister_PasswordTooLong` |
+| BUG-16 | BOOK-DELETE-07, `TestDelete_WithActiveRent` |
+
+Temuan baru dari Phase 2 (pagination count, error Count, delete no-op, re-read setelah update, metadata `/rents/me`) dicatat sebagai **P2-F01 s.d. P2-F05** di [service-unit.md](service-unit.md#6-temuan-baru-phase-2). Belum masuk daftar BUG-01 s.d. BUG-16 karena keputusan perbaikannya belum diambil.
 
 ---
 
