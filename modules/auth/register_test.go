@@ -8,20 +8,28 @@ import (
 	"testing"
 
 	"github.com/DATA-DOG/go-sqlmock"
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
+	"gorm.io/gorm/logger"
 	"mini-library-api/pkg/utils"
 )
 
 func setupMockDB(t *testing.T) (*gorm.DB, sqlmock.Sqlmock) {
 	mockDB, mock, err := sqlmock.New()
 	require.NoError(t, err)
-	t.Cleanup(func() { _ = mockDB.Close() })
+	t.Cleanup(func() {
+		assert.NoError(t, mock.ExpectationsWereMet())
+		_ = mockDB.Close()
+	})
 
 	gormDB, err := gorm.Open(
 		postgres.New(postgres.Config{Conn: mockDB}),
-		&gorm.Config{SkipDefaultTransaction: true},
+		&gorm.Config{
+			SkipDefaultTransaction: true,
+			Logger:                 logger.Default.LogMode(logger.Silent),
+		},
 	)
 	require.NoError(t, err)
 
