@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"log"
+	"mini-library-api/api/httpx"
 	"mini-library-api/modules/books"
 	"mini-library-api/pkg/constant"
 	"mini-library-api/pkg/dtos"
@@ -22,22 +23,17 @@ type Books struct {
 }
 
 func (b Books) GetAll(ctx fiber.Ctx) error {
-	page, _ := strconv.Atoi(ctx.Query("page"))
-	limit, _ := strconv.Atoi(ctx.Query("limit"))
-	sort := ctx.Query("sort")
-	search := ctx.Query("search")
-
-	pagination := utils.Pagination{
-		Page:    page,
-		Limit:   limit,
-		Sort:    sort,
-		Search:  search,
-		Keyword: "title",
+	pagination, err := httpx.ParsePagination(ctx, "title")
+	if err != nil {
+		return httpx.WritePaginationError(ctx, err)
 	}
 
 	booksData, err := b.books.GetAll(ctx.Context(), pagination)
 
 	if err != nil {
+		if httpx.IsPaginationError(err) {
+			return httpx.WritePaginationError(ctx, err)
+		}
 		return ctx.Status(http.StatusInternalServerError).JSON(dtos.Response[any]{
 			Status:  "failed",
 			Message: "fetch books failed",
@@ -91,22 +87,17 @@ func (b Books) GetByCategory(ctx fiber.Ctx) error {
 		})
 	}
 
-	page, _ := strconv.Atoi(ctx.Query("page"))
-	limit, _ := strconv.Atoi(ctx.Query("limit"))
-	sort := ctx.Query("sort")
-	search := ctx.Query("search")
-
-	pagination := utils.Pagination{
-		Page:    page,
-		Limit:   limit,
-		Sort:    sort,
-		Search:  search,
-		Keyword: "title",
+	pagination, err := httpx.ParsePagination(ctx, "title")
+	if err != nil {
+		return httpx.WritePaginationError(ctx, err)
 	}
 
 	booksData, err := b.books.GetByCategory(ctx.Context(), pagination, uint(categoryID))
 
 	if err != nil {
+		if httpx.IsPaginationError(err) {
+			return httpx.WritePaginationError(ctx, err)
+		}
 		return ctx.Status(http.StatusInternalServerError).JSON(dtos.Response[any]{
 			Status:  "failed",
 			Message: "fetch books failed",

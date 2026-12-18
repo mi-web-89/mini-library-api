@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"fmt"
+	"mini-library-api/api/httpx"
 	"mini-library-api/api/middlewares"
 	"mini-library-api/db/models"
 	"mini-library-api/modules/rents"
@@ -23,19 +24,6 @@ type Rents struct {
 	roService rajaongkir.Service
 }
 
-func rentPagination(ctx fiber.Ctx) utils.Pagination {
-	page, _ := strconv.Atoi(ctx.Query("page"))
-	limit, _ := strconv.Atoi(ctx.Query("limit"))
-
-	return utils.Pagination{
-		Page:    page,
-		Limit:   limit,
-		Sort:    ctx.Query("sort"),
-		Search:  ctx.Query("search"),
-		Keyword: "courier",
-	}
-}
-
 func parseRentID(ctx fiber.Ctx) (uint, error) {
 	id, err := strconv.ParseUint(ctx.Params("id"), 10, 64)
 	return uint(id), err
@@ -49,10 +37,16 @@ func invalidRentID(ctx fiber.Ctx) error {
 }
 
 func (r Rents) GetAll(ctx fiber.Ctx) error {
-	pagination := rentPagination(ctx)
+	pagination, err := httpx.ParsePagination(ctx, "courier")
+	if err != nil {
+		return httpx.WritePaginationError(ctx, err)
+	}
 
 	rentsData, err := r.rents.GetAll(ctx.Context(), pagination)
 	if err != nil {
+		if httpx.IsPaginationError(err) {
+			return httpx.WritePaginationError(ctx, err)
+		}
 		return ctx.Status(http.StatusInternalServerError).JSON(dtos.Response[any]{
 			Status:  "failed",
 			Message: "fetch rents failed",
@@ -111,8 +105,16 @@ func (r Rents) GetByUser(ctx fiber.Ctx) error {
 		})
 	}
 
-	rentsData, err := r.rents.GetByUser(ctx.Context(), uint(userID), rentPagination(ctx))
+	pagination, err := httpx.ParsePagination(ctx, "courier")
 	if err != nil {
+		return httpx.WritePaginationError(ctx, err)
+	}
+
+	rentsData, err := r.rents.GetByUser(ctx.Context(), uint(userID), pagination)
+	if err != nil {
+		if httpx.IsPaginationError(err) {
+			return httpx.WritePaginationError(ctx, err)
+		}
 		return ctx.Status(http.StatusInternalServerError).JSON(dtos.Response[any]{
 			Status:  "failed",
 			Message: utils.GetErrorMessage(err),

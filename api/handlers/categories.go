@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"mini-library-api/api/httpx"
 	"mini-library-api/modules/categories"
 	"mini-library-api/pkg/constant"
 	"mini-library-api/pkg/dtos"
@@ -16,22 +17,17 @@ type Categories struct {
 }
 
 func (c Categories) GetAll(ctx fiber.Ctx) error {
-	page, _ := strconv.Atoi(ctx.Query("page"))
-	limit, _ := strconv.Atoi(ctx.Query("limit"))
-	sort := ctx.Query("sort")
-	search := ctx.Query("search")
-
-	pagination := utils.Pagination{
-		Page:    page,
-		Limit:   limit,
-		Sort:    sort,
-		Search:  search,
-		Keyword: "name",
+	pagination, err := httpx.ParsePagination(ctx, "name")
+	if err != nil {
+		return httpx.WritePaginationError(ctx, err)
 	}
 
 	categoriesData, err := c.categories.GetAll(ctx.Context(), pagination)
 
 	if err != nil {
+		if httpx.IsPaginationError(err) {
+			return httpx.WritePaginationError(ctx, err)
+		}
 		return ctx.Status(http.StatusInternalServerError).JSON(dtos.Response[any]{
 			Status:  "failed",
 			Message: "fetch category failed",
