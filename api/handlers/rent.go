@@ -2,7 +2,7 @@ package handlers
 
 import (
 	"fmt"
-	"mini-library-api/api/httpx"
+	"mini-library-api/api/helpers"
 	"mini-library-api/api/middlewares"
 	"mini-library-api/db/models"
 	"mini-library-api/modules/rents"
@@ -37,15 +37,15 @@ func invalidRentID(ctx fiber.Ctx) error {
 }
 
 func (r Rents) GetAll(ctx fiber.Ctx) error {
-	pagination, err := httpx.ParsePagination(ctx, "courier")
+	pagination, err := helpers.ParsePagination(ctx, "courier")
 	if err != nil {
-		return httpx.WritePaginationError(ctx, err)
+		return helpers.WritePaginationError(ctx, err)
 	}
 
 	rentsData, err := r.rents.GetAll(ctx.Context(), pagination)
 	if err != nil {
-		if httpx.IsPaginationError(err) {
-			return httpx.WritePaginationError(ctx, err)
+		if helpers.IsPaginationError(err) {
+			return helpers.WritePaginationError(ctx, err)
 		}
 		return ctx.Status(http.StatusInternalServerError).JSON(dtos.Response[any]{
 			Status:  "failed",
@@ -105,15 +105,15 @@ func (r Rents) GetByUser(ctx fiber.Ctx) error {
 		})
 	}
 
-	pagination, err := httpx.ParsePagination(ctx, "courier")
+	pagination, err := helpers.ParsePagination(ctx, "courier")
 	if err != nil {
-		return httpx.WritePaginationError(ctx, err)
+		return helpers.WritePaginationError(ctx, err)
 	}
 
 	rentsData, err := r.rents.GetByUser(ctx.Context(), uint(userID), pagination)
 	if err != nil {
-		if httpx.IsPaginationError(err) {
-			return httpx.WritePaginationError(ctx, err)
+		if helpers.IsPaginationError(err) {
+			return helpers.WritePaginationError(ctx, err)
 		}
 		return ctx.Status(http.StatusInternalServerError).JSON(dtos.Response[any]{
 			Status:  "failed",

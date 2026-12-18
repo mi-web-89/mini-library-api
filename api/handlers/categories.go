@@ -1,7 +1,7 @@
 package handlers
 
 import (
-	"mini-library-api/api/httpx"
+	"mini-library-api/api/helpers"
 	"mini-library-api/modules/categories"
 	"mini-library-api/pkg/constant"
 	"mini-library-api/pkg/dtos"
@@ -17,16 +17,16 @@ type Categories struct {
 }
 
 func (c Categories) GetAll(ctx fiber.Ctx) error {
-	pagination, err := httpx.ParsePagination(ctx, "name")
+	pagination, err := helpers.ParsePagination(ctx, "name")
 	if err != nil {
-		return httpx.WritePaginationError(ctx, err)
+		return helpers.WritePaginationError(ctx, err)
 	}
 
 	categoriesData, err := c.categories.GetAll(ctx.Context(), pagination)
 
 	if err != nil {
-		if httpx.IsPaginationError(err) {
-			return httpx.WritePaginationError(ctx, err)
+		if helpers.IsPaginationError(err) {
+			return helpers.WritePaginationError(ctx, err)
 		}
 		return ctx.Status(http.StatusInternalServerError).JSON(dtos.Response[any]{
 			Status:  "failed",

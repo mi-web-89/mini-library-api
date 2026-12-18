@@ -2,7 +2,7 @@ package handlers
 
 import (
 	"log"
-	"mini-library-api/api/httpx"
+	"mini-library-api/api/helpers"
 	"mini-library-api/modules/books"
 	"mini-library-api/pkg/constant"
 	"mini-library-api/pkg/dtos"
@@ -23,16 +23,16 @@ type Books struct {
 }
 
 func (b Books) GetAll(ctx fiber.Ctx) error {
-	pagination, err := httpx.ParsePagination(ctx, "title")
+	pagination, err := helpers.ParsePagination(ctx, "title")
 	if err != nil {
-		return httpx.WritePaginationError(ctx, err)
+		return helpers.WritePaginationError(ctx, err)
 	}
 
 	booksData, err := b.books.GetAll(ctx.Context(), pagination)
 
 	if err != nil {
-		if httpx.IsPaginationError(err) {
-			return httpx.WritePaginationError(ctx, err)
+		if helpers.IsPaginationError(err) {
+			return helpers.WritePaginationError(ctx, err)
 		}
 		return ctx.Status(http.StatusInternalServerError).JSON(dtos.Response[any]{
 			Status:  "failed",
@@ -87,16 +87,16 @@ func (b Books) GetByCategory(ctx fiber.Ctx) error {
 		})
 	}
 
-	pagination, err := httpx.ParsePagination(ctx, "title")
+	pagination, err := helpers.ParsePagination(ctx, "title")
 	if err != nil {
-		return httpx.WritePaginationError(ctx, err)
+		return helpers.WritePaginationError(ctx, err)
 	}
 
 	booksData, err := b.books.GetByCategory(ctx.Context(), pagination, uint(categoryID))
 
 	if err != nil {
-		if httpx.IsPaginationError(err) {
-			return httpx.WritePaginationError(ctx, err)
+		if helpers.IsPaginationError(err) {
+			return helpers.WritePaginationError(ctx, err)
 		}
 		return ctx.Status(http.StatusInternalServerError).JSON(dtos.Response[any]{
 			Status:  "failed",
