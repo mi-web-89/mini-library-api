@@ -16,7 +16,7 @@ func TestGetByCategory_Success(t *testing.T) {
 	pagination := utils.Pagination{Page: 1, Limit: 10, Search: "Go", Keyword: "title"}
 
 	mock.ExpectQuery(regexp.QuoteMeta(`SELECT count(*) FROM "books"`)).
-		WithArgs(int64(3)).
+		WithArgs(int64(3), "Go%").
 		WillReturnRows(sqlmock.NewRows([]string{"count"}).AddRow(int64(1)))
 
 	mock.ExpectQuery(regexp.QuoteMeta(`SELECT * FROM "books" WHERE`)).
@@ -44,7 +44,7 @@ func TestGetByCategory_Empty(t *testing.T) {
 	pagination := utils.Pagination{Page: 1, Limit: 10, Search: "", Keyword: "title"}
 
 	mock.ExpectQuery(regexp.QuoteMeta(`SELECT count(*) FROM "books"`)).
-		WithArgs(int64(99)).
+		WithArgs(int64(99), "%").
 		WillReturnRows(sqlmock.NewRows([]string{"count"}).AddRow(int64(0)))
 
 	mock.ExpectQuery(regexp.QuoteMeta(`SELECT * FROM "books" WHERE`)).
@@ -69,7 +69,7 @@ func TestGetByCategory_FindError(t *testing.T) {
 	pagination := utils.Pagination{Page: 1, Limit: 10, Search: "Go", Keyword: "title"}
 
 	mock.ExpectQuery(regexp.QuoteMeta(`SELECT count(*) FROM "books"`)).
-		WithArgs(int64(3)).
+		WithArgs(int64(3), "Go%").
 		WillReturnRows(sqlmock.NewRows([]string{"count"}).AddRow(int64(1)))
 
 	mock.ExpectQuery(regexp.QuoteMeta(`SELECT * FROM "books" WHERE`)).
